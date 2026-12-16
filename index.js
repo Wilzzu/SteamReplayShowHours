@@ -9,9 +9,9 @@ javascript: (function () {
 		if (element && !processedTitle.has(element)) {
 			processedTitle.add(element);
 			element.innerHTML =
-				"You spent " +
+				"Total of " +
 				Math.round(data.total_stats.total_playtime_seconds / 3600) +
-				" hours playing games this year!<br/><br/>" +
+				" hours played this year!<br/><br/>" +
 				element.innerHTML;
 		}
 	}
