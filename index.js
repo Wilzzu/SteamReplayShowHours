@@ -1,17 +1,11 @@
 javascript: (function () {
-	const year = window.location.href.split("/").pop().slice(0, 4);
-	const data = JSON.parse(
-		application_config.dataset[
-			`yearinreview_${JSON.parse(application_config.dataset.userinfo).accountid}_${year}`
-		],
-	).playtime_stats;
-
+	let data = null;
 	const processedTitle = new WeakSet();
 	const processedMostPlayed = new WeakSet();
 	const processedOtherGames = new WeakSet();
 
 	function updateTitle() {
-		const element = document.querySelector(".jKX9urC1MxY-");
+		const element = document.querySelector(".-mKNEpPKN5M-");
 		if (element && !processedTitle.has(element)) {
 			processedTitle.add(element);
 			element.innerHTML =
@@ -23,22 +17,22 @@ javascript: (function () {
 	}
 
 	function updateMostPlayed() {
-		document.querySelectorAll(".ojW6P77M2CU-").forEach((e) => {
+		document.querySelectorAll(".GpDG6R64Drw-").forEach((e) => {
 			if (processedMostPlayed.has(e)) return;
 			processedMostPlayed.add(e);
 
-			const appID = getAppID(e, ".GAtCzNnRjO8-");
-			addHoursPlayed(e, ".WQbJEJwrh6A-", appID);
+			const appID = getAppID(e, ".qBIPfXZq5zo-");
+			addHoursPlayed(e, "._8b56Bnzbp5o-", appID);
 		});
 	}
 
 	function updateOtherGames() {
-		document.querySelectorAll(".ZUs2MlmX1nw-").forEach((e) => {
+		document.querySelectorAll(".Z1Za8Gjt9Go-").forEach((e) => {
 			if (processedOtherGames.has(e)) return;
 			processedOtherGames.add(e);
 
-			const appID = getAppID(e, ".ulgSRWu9qlw-", true);
-			addHoursPlayed(e, ".XGhwjejL9wI-", appID);
+			const appID = getAppID(e, "._91C5nsSTRxk-", true);
+			addHoursPlayed(e, ".-Krssu9R4-I-", appID);
 		});
 	}
 
@@ -79,8 +73,33 @@ javascript: (function () {
 		return bgCard.style.backgroundImage.split("apps/").pop().split("/")[0];
 	}
 
+	function getData() {
+		const element = document.querySelector(".GpDG6R64Drw-, .-mKNEpPKN5M-");
+		if (!element) return null;
+
+		const reactKey = Object.keys(element).find((key) => key.startsWith("__reactFiber$"));
+		if (!reactKey) return null;
+
+		let node = element[reactKey];
+		while (node) {
+			const props = node.memoizedProps;
+			const replay = props?.userYearInReview ?? props?.children?.[1]?.props?.userYearInReview;
+			const data = replay?.m_allStats?.playtime_stats;
+
+			if (data) return data;
+			node = node.return;
+		}
+
+		return null;
+	}
+
 	function observeElements(callback) {
-		callback();
+		function run() {
+			if (!data) data = getData();
+			if (data) callback();
+		}
+
+		run();
 
 		const observer = new MutationObserver((mutations) => {
 			let shouldRun = false;
@@ -90,18 +109,18 @@ javascript: (function () {
 					break;
 				}
 			}
-			if (shouldRun) callback();
+			if (shouldRun) run();
 		});
 
 		observer.observe(document.body, { childList: true, subtree: true });
 	}
 
 	document.addEventListener("click", (event) => {
-		if (!event.target.closest(".-WD8g17w7iA-")) return;
+		if (!data || !event.target.closest("._5-Q-ICOrQkc-")) return;
 		requestAnimationFrame(() => {
-			document.querySelectorAll(".ZUs2MlmX1nw-").forEach((slide) => {
-				const appID = getAppID(slide, ".ulgSRWu9qlw-", true);
-				addHoursPlayed(slide, ".XGhwjejL9wI-", appID);
+			document.querySelectorAll(".Z1Za8Gjt9Go-").forEach((slide) => {
+				const appID = getAppID(slide, "._91C5nsSTRxk-", true);
+				addHoursPlayed(slide, ".-Krssu9R4-I-", appID);
 			});
 		});
 	});
