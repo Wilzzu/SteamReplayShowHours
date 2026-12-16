@@ -47,17 +47,18 @@ javascript: (function () {
 			hours = Math.round(
 				data.games.find((game) => game.appid == id).stats.total_playtime_seconds / 3600,
 			);
-		} else if (data.game_summary.find((game) => game.appid == id)) {
-			hours = Math.round(
-				(data.total_stats.total_playtime_seconds *
-					(data.game_summary.find((game) => game.appid == id).total_playtime_percentagex100 /
-						100 /
-						100)) /
-					60 /
-					60,
-			);
+		} else {
+			const game = data.game_summary.find((game) => game.appid == id || game.parent_appid == id);
+			if (game) {
+				hours = Math.round(
+					(data.total_stats.total_playtime_seconds *
+						(game.total_playtime_percentagex100 / 100 / 100)) /
+						60 /
+						60,
+				);
 
-			if (hours < 1) hours = "<1";
+				if (hours < 1) hours = "<1";
+			}
 		}
 
 		statDiv.childNodes[0].innerHTML = hours;
@@ -69,7 +70,12 @@ javascript: (function () {
 	function getAppID(el, classname, link = false) {
 		const bgCard = el.querySelector(classname);
 		if (!bgCard) return;
-		if (link) return bgCard.childNodes[1].href.split("/").pop();
+		if (link) {
+			return (
+				bgCard.childNodes[0].href.split("/app/")[1]?.split("/")[0] ||
+				bgCard.childNodes[1].href.split("/").pop()
+			);
+		}
 		return bgCard.style.backgroundImage.split("apps/").pop().split("/")[0];
 	}
 
